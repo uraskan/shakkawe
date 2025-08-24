@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>صندوق الإسكان فرع ذي قار</title>
+  
+  <!-- خط القاهرة -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0;
+      background: #f8f9fa;
+      color: #333;
+    }
+    header {
+      background-color: #004085;
+      padding: 15px 0;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    header img {
+      max-height: 70px;
+      width: auto;
+    }
+    main {
+      max-width: 480px;
+      margin: 25px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #004085;
+      font-size: 1.8rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      resize: vertical;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+    input:focus, textarea:focus {
+      border-color: #004085;
+      outline: none;
+    }
+    button {
+      background-color: #004085;
+      color: white;
+      font-weight: 700;
+      padding: 12px 0;
+      width: 100%;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #003366;
+    }
+    #status {
+      margin-bottom: 15px;
+      font-weight: 700;
+      min-height: 24px;
+      text-align: center;
+    }
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="https://sandoq.moch.gov.iq/wp-content/uploads/2024/08/cropped-448146385_122104726760349449_5423180784282735650_n.jpg" alt="شعار صندوق الإسكان" />
+</header>
+
+<main>
+  <h1>صندوق الإسكان فرع ذي قار</h1>
+  
+  <form id="complaintForm">
+    <div id="status"></div>
+    
+    <label for="name">اسم المشتكي:</label>
+    <input type="text" id="name" name="name" placeholder="اكتب اسمك هنا" required />
+
+    <label for="phone">رقم هاتف المشتكي:</label>
+    <input type="tel" id="phone" name="phone" placeholder="اكتب رقم هاتفك" pattern="[0-9]{10,15}" required />
+
+    <label for="complaint">موضوع الشكوى:</label>
+    <textarea id="complaint" name="complaint" rows="4" placeholder="اكتب موضوع الشكوى" required></textarea>
+
+    <button type="submit">إرسال الشكوى</button>
+  </form>
+</main>
+
+<footer>
+  جميع الحقوق محفوظة &copy; 2025 صندوق الإسكان فرع ذي قار
+</footer>
+
+<!-- Firebase JS SDK -->
+<script type="module">
+  // Import Firebase functions
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-analytics.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyA3mS-3WyTawuocoyrpJ4gl7dkUZFy-aiA",
+    authDomain: "skawee-dab4e.firebaseapp.com",
+    projectId: "skawee-dab4e",
+    storageBucket: "skawee-dab4e.firebasestorage.app",
+    messagingSenderId: "244768401397",
+    appId: "1:244768401397:web:661e8fe893845f468222bc",
+    measurementId: "G-JHQD5JBCHR"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+
+  const form = document.getElementById('complaintForm');
+  const status = document.getElementById('status');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = form.name.value.trim();
+    const phone = form.phone.value.trim();
+    const complaint = form.complaint.value.trim();
+
+    if (!name || !phone || !complaint) {
+      status.textContent = 'يرجى تعبئة جميع الحقول';
+      status.style.color = 'red';
+      return;
+    }
+
+    status.textContent = '...جارٍ الإرسال';
+    status.style.color = 'blue';
+
+    try {
+      await addDoc(collection(db, "complaints"), {
+        name,
+        phone,
+        complaint,
+        timestamp: new Date()
+      });
+      status.textContent = 'تم إرسال الشكوى بنجاح ✅';
+      status.style.color = 'green';
+      form.reset();
+    } catch (error) {
+      status.textContent = 'حدث خطأ أثناء الإرسال، حاول مرة أخرى ❌';
+      status.style.color = 'red';
+      console.error("Firestore error:", error);
+    }
+  });
+</script>
+
+</body>
+</html>
